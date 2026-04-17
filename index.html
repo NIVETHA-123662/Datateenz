@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datateenz: Understanding Loops</title>
+    <style>
+        /* CSS VARIABLES & THEME */
+        :root {
+            --primary: #5c27fe;
+            --secondary: #00d2ff;
+            --accent: #ff007c;
+            --success: #00ffa3;
+            --warning: #ffbd00;
+            --text-dark: #1a1a1a;
+            --text-light: #ffffff;
+            --bg: #f8f9fa;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --transition: all 0.3s ease;
+        }
+
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* LAYOUT */
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* PROGRESS BAR */
+        .progress-wrapper {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: none;
+            animation: fadeIn 0.6s ease forwards;
+            flex: 1;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        /* COVER PAGE */
+        .cover-page {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .cover-page h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .cover-page .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .tagline {
+            font-style: italic;
+            margin-bottom: 40px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        /* BUTTONS */
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(255, 0, 124, 0.3);
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 0, 124, 0.4);
+            background-color: #ff2e94;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: #eee;
+            color: var(--text-dark);
+            padding: 10px 25px;
+            font-size: 1rem;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: #ddd;
+            box-shadow: none;
+            color: var(--text-dark);
+        }
+
+        /* CONTENT CARDS */
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin: 15px 0;
+            width: 100%;
+            max-width: 600px;
+            border-left: 5px solid var(--primary);
+            text-align: left;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* GRID FOR EXAMPLES */
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .example-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        .example-item:hover {
+            transform: translateY(-5px);
+            border-bottom-color: var(--accent);
+        }
+
+        .example-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* CODE BLOCK */
+        pre {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #444;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* INTERACTIVE LOOP BOX */
+        .interactive-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 80px;
+            text-align: center;
+        }
+
+        .output-box {
+            min-height: 150px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .loop-item {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            animation: fadeIn 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* QUIZ */
+        .quiz-option {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            max-width: 500px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: #e6fffa;
+        }
+
+        .quiz-option.wrong {
+            border-color: var(--danger);
+            background: #fff5f5;
+        }
+
+        /* NAVIGATION FOOTER */
+        .nav-footer {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-btn {
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        /* UTILS */
+        .mb-20 { margin-bottom: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .text-accent { color: var(--accent); }
+        .bold { font-weight: 800; }
+
+        /* DARK MODE SUPPORT */
+        body.dark-mode {
+            --bg: #121212;
+            --text-dark: #f8f9fa;
+        }
+        body.dark-mode .card,
+        body.dark-mode .example-item,
+        body.dark-mode .interactive-container,
+        body.dark-mode .nav-footer,
+        body.dark-mode .quiz-option {
+            background: #1e1e1e;
+            color: #f8f9fa;
+            border-color: #333;
+        }
+        body.dark-mode .output-box {
+            background: #252525;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .cover-page h1 { font-size: 2.5rem; }
+            .cover-page .subtitle { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Progress Bar -->
+        <div class="progress-wrapper">
+            <div id="progress-bar"></div>
+        </div>
+
+        <!-- Section 1: Cover Page -->
+        <div class="section active" id="section-0">
+            <div class="cover-page">
+                <p class="bold" style="text-transform: uppercase; letter-spacing: 2px;">HashHackCode presents</p>
+                <h1>Datateenz</h1>
+                <p class="subtitle">Understanding Loops</p>
+                <div class="tagline">Learn how computers repeat tasks just like your daily routine!</div>
+                <br>
+                <button class="btn" onclick="nextSection()">Start Lesson</button>
+            </div>
+        </div>
+
+        <!-- Section 2: Hook -->
+        <div class="section" id="section-1">
+            <h2 class="mb-20">Do you repeat things every day?</h2>
+            <div class="card">
+                <p>Think about your morning routine. It's like a pattern that happens again and again...</p>
+            </div>
+            <div class="mt-20">
+                <p class="bold" style="font-size: 1.5rem;">
+                    Wake up ➔ Eat ➔ Study ➔ Sleep ➔ <span class="text-accent pulse">Repeat</span>
+                </p>
+            </div>
+            <p class="mt-20">In the world of coding, we call this a <span class="bold text-accent">LOOP</span>!</p>
+        </div>
+
+        <!-- Section 3: Real Life Examples -->
+        <div class="section" id="section-2">
+            <h2>Loops are Everywhere!</h2>
+            <p class="mb-20">You already use loops every day without even knowing it.</p>
+            <div class="example-grid">
+                <div class="example-item">
+                    <div class="example-icon">📱</div>
+                    <p class="bold">Scrolling</p>
+                    <small>Instagram feed keeps going...</small>
+                </div>
+                <div class="example-item">
+                    <div class="example-icon">⏰</div>
+                    <p class="bold">Snooze</p>
+                    <small>Repeat every 5 mins!</small>
+                </div>
+                <div class="example-item">
+                    <div class="example-icon">📺</div>
+                    <p class="bold">Autoplay</p>
+                    <small>Next episode starts...</small>
+                </div>
+                <div class="example-item">
+                    <div class="example-icon">🚦</div>
+                    <p class="bold">Traffic Lights</p>
+                    <small>Red ➔ Yellow ➔ Green ➔ Loop!</small>
+                </div>
+                <div class="example-item">
+                    <div class="example-icon">🧺</div>
+                    <p class="bold">Washing Machine</p>
+                    <small>Spin ➔ Rinse ➔ Spin ➔ Loop!</small>
+                </div>
+                <div class="example-item">
+                    <div class="example-icon">🥣</div>
+                    <p class="bold">Eating Cereal</p>
+                    <small>Scoop ➔ Eat ➔ Until bowl empty!</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Concept Introduction -->
+        <div class="section" id="section-3">
+            <h2>What is a Loop?</h2>
+            <div class="card">
+                <p style="font-size: 1.2rem;">A <span class="bold text-accent">Loop</span> is a way to tell the computer to repeat a task <strong>until we tell it to stop</strong>.</p>
+            </div>
+            <p class="mt-20">It saves us from writing the same code 100 times!</p>
+            <div class="example-icon mt-20" style="font-size: 4rem;">🔄</div>
+        </div>
+
+        <!-- Section 5: Types of Loops -->
+        <div class="section" id="section-4">
+            <h2>Two Main Types of Loops</h2>
+            <div class="example-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="card" style="border-left-color: var(--primary);">
+                    <h3 class="bold">1. The "For" Loop</h3>
+                    <p>Use this when you know <strong>exactly</strong> how many times to repeat.</p>
+                    <hr class="mt-20 mb-20">
+                    <small>Example: "Clap your hands 5 times."</small>
+                </div>
+                <div class="card" style="border-left-color: var(--accent);">
+                    <h3 class="bold">2. The "While" Loop</h3>
+                    <p>Use this when you repeat <strong>until a condition</strong> is met.</p>
+                    <hr class="mt-20 mb-20">
+                    <small>Example: "Keep running until you reach the finish line."</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 6: Task 1 - For Loop -->
+        <div class="section" id="section-5">
+            <h2>Task 1: The Counter Challenge (For-Loop) 🚀</h2>
+            <p class="mb-20">Try out a <strong>For Loop</strong>. It runs for a fixed number of times!</p>
+            <div class="interactive-container">
+                <div class="control-group">
+                    <label class="bold">Repeat:</label>
+                    <input type="number" id="loop-count" value="3" min="1" max="10">
+                    <label class="bold">times</label>
+                </div>
+                <button class="btn" onclick="runCustomLoop()">Run For-Loop</button>
+                <div class="output-box" id="loop-output">
+                    <div style="opacity: 0.5; text-align: center; margin-top: 50px;">Output will appear here...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 7: Task 2 - While Loop -->
+        <div class="section" id="section-6">
+            <h2>Task 2: The Condition Challenge (While-Loop) 🧪</h2>
+            <p class="mb-20">In a <strong>While Loop</strong>, we keep going as long as the battery is above 0%!</p>
+            <div class="interactive-container">
+                <div style="margin-bottom: 20px;">
+                    <span class="bold">Battery: </span>
+                    <span id="battery-percent" class="bold text-accent">100</span>%
+                </div>
+                <div id="battery-bar-container" style="width: 100%; height: 20px; background: #eee; border-radius: 10px; margin-bottom: 20px; overflow: hidden;">
+                    <div id="battery-bar" style="width: 100%; height: 100%; background: var(--success); transition: width 0.3s ease;"></div>
+                </div>
+                <button class="btn" id="while-btn" onclick="runConditionLoop()">Start Smartphone</button>
+                <div class="output-box" id="condition-output">
+                    <div style="opacity: 0.5; text-align: center; margin-top: 50px;">Waiting for power...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 8: Python Example -->
+        <div class="section" id="section-7">
+            <h2>Compare in Python Code</h2>
+            <div style="display: flex; gap: 20px; width: 100%; flex-wrap: wrap; justify-content: center;">
+                <div style="text-align: left; flex: 1; min-width: 300px;">
+                    <p class="bold">For Loop (Counting)</p>
+                    <pre><div class="code-label">python</div>for i in range(5):
+    print("Step " + str(i))</pre>
+                </div>
+                <div style="text-align: left; flex: 1; min-width: 300px;">
+                    <p class="bold">While Loop (Conditional)</p>
+                    <pre><div class="code-label">python</div>energy = 10
+while energy > 0:
+    print("Running...")
+    energy = energy - 1</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 9: Fun Fact -->
+        <div class="section" id="section-8">
+            <h2 class="text-accent">Fun Fact! 🎮</h2>
+            <div class="card" style="border-left-style: dashed; border-left-width: 2px;">
+                <p style="font-size: 1.3rem;">Video games use a "Game Loop" that repeats <strong>60 times every second</strong> to keep the character moving and the world rendering!</p>
+            </div>
+            <div class="example-icon" style="font-size: 3rem;">⚡</div>
+        </div>
+
+        <!-- Section 10: Knowledge Check -->
+        <div class="section" id="section-9">
+            <h2>Quick Quiz 🧠</h2>
+            <div id="quiz-q1">
+                <p class="mb-20">Question 1: What is the main purpose of a loop?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, false, 0)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">A</span>
+                    To turn the computer off.
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true, 0)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">B</span>
+                    To repeat a task many times.
+                </div>
+            </div>
+            
+            <div id="quiz-q2" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+                <p class="mb-20">Question 2: Which loop is used when you know the EXACT number of steps?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, true, 1)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">A</span>
+                    For Loop
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false, 1)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">B</span>
+                    While Loop
+                </div>
+            </div>
+
+            <div id="quiz-q3" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+                <p class="mb-20">Question 3: If a battery goes from 100 to 0 while using an app, what loop is happening?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, false, 2)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">A</span>
+                    Counting Loop (For)
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true, 2)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">B</span>
+                    Conditional Loop (While)
+                </div>
+            </div>
+
+            <div id="quiz-q4" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+                <p class="mb-20">Question 4: What happens if a loop "never" finds a way to stop?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, true, 3)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">A</span>
+                    It becomes an "Infinite Loop" and might crash the app.
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, false, 3)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">B</span>
+                    The computer gets smarter.
+                </div>
+            </div>
+
+            <div id="quiz-q5" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+                <p class="mb-20">Question 5: Game loops usually run how many times per second?</p>
+                <div class="quiz-option" onclick="checkAnswer(this, false, 4)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">A</span>
+                    10 times
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(this, true, 4)">
+                    <span class="bold" style="margin-right: 15px; background: #eee; padding: 5px 10px; border-radius: 5px;">B</span>
+                    60 times
+                </div>
+            </div>
+
+            <div id="quiz-feedback" class="mt-20 bold"></div>
+        </div>
+
+        <!-- Section 11: Finish -->
+        <div class="section" id="section-10">
+            <div class="example-icon">🏆</div>
+            <h2 class="mt-20">You're a Loop Legend!</h2>
+            <p class="mb-20">You've mastered For Loops, While Loops, and how computers think.</p>
+            <button class="btn" style="background-color: var(--primary);" onclick="resetLesson()">Restart Lesson</button>
+            <p class="mt-20"><small>Brought to you by HashHackCode</small></p>
+        </div>
+    </div>
+
+    <!-- Navigation Footer (Hidden on Cover) -->
+    <div class="nav-footer" id="nav-footer" style="display: none;">
+        <button class="nav-btn btn-secondary" id="prev-btn" onclick="prevSection()">Back</button>
+        <div style="font-weight: bold; opacity: 0.4;">Datateenz Workbook</div>
+        <button class="nav-btn btn-secondary" id="next-btn" onclick="nextSection()">Next</button>
+    </div>
+
+    <script>
+        let currentSection = 0;
+        const totalSections = 11;
+
+        function updateProgress() {
+            const progress = (currentSection / (totalSections - 1)) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        function showSection(index) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section-' + index).classList.add('active');
+            
+            // Show/Hide footer
+            const footer = document.getElementById('nav-footer');
+            if (index === 0 || index === totalSections - 1) {
+                footer.style.display = 'none';
+            } else {
+                footer.style.display = 'flex';
+            }
+
+            // Sync navigation buttons
+            document.getElementById('prev-btn').disabled = index === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (index === totalSections - 2) {
+                nextBtn.innerText = 'Finish';
+            } else {
+                nextBtn.innerText = 'Next';
+            }
+
+            updateProgress();
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                currentSection++;
+                showSection(currentSection);
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 0) {
+                currentSection--;
+                showSection(currentSection);
+            }
+        }
+
+        function resetLesson() {
+            currentSection = 0;
+            quizStep = 0;
+            showSection(0);
+            
+            // Reset everything
+            document.getElementById('loop-output').innerHTML = '<div style="opacity: 0.5; text-align: center; margin-top: 50px;">Output will appear here...</div>';
+            document.getElementById('condition-output').innerHTML = '<div style="opacity: 0.5; text-align: center; margin-top: 50px;">Waiting for power...</div>';
+            document.getElementById('battery-percent').innerText = '100';
+            document.getElementById('battery-bar').style.width = '100%';
+            document.getElementById('while-btn').disabled = false;
+            
+            // Reset Quiz visuals
+            document.querySelectorAll('.quiz-option').forEach(opt => opt.className = 'quiz-option');
+            document.getElementById('quiz-feedback').innerText = '';
+            document.getElementById('quiz-q1').style.display = 'block';
+            for(let i=2; i<=5; i++) document.getElementById('quiz-q'+i).style.display = 'none';
+        }
+
+        // INTERACTIVE LOOP LOGIC
+        function runCustomLoop() {
+            const count = parseInt(document.getElementById('loop-count').value);
+            const output = document.getElementById('loop-output');
+            output.innerHTML = '';
+
+            if (isNaN(count) || count < 1) return;
+
+            for (let i = 1; i <= count; i++) {
+                setTimeout(() => {
+                    const item = document.createElement('div');
+                    item.className = 'loop-item';
+                    item.innerHTML = `<span>Iteration #${i}</span> <span>"Step complete!"</span>`;
+                    output.appendChild(item);
+                    output.scrollTop = output.scrollHeight;
+                    
+                    if (i === count) {
+                        const finishTip = document.createElement('div');
+                        finishTip.style.cssText = 'color: var(--success); font-weight: bold; text-align: center; margin-top: 10px; font-size: 0.9rem; animation: fadeIn 0.5s ease;';
+                        finishTip.innerText = 'For Loop Done! ✅';
+                        output.appendChild(finishTip);
+                    }
+                }, i * 300);
+            }
+        }
+
+        function runConditionLoop() {
+            const output = document.getElementById('condition-output');
+            const percentText = document.getElementById('battery-percent');
+            const bar = document.getElementById('battery-bar');
+            const btn = document.getElementById('while-btn');
+            
+            btn.disabled = true;
+            output.innerHTML = '';
+            let battery = 100;
+
+            const interval = setInterval(() => {
+                if (battery > 0) {
+                    battery -= 10;
+                    percentText.innerText = battery;
+                    bar.style.width = battery + '%';
+                    
+                    const item = document.createElement('div');
+                    item.className = 'loop-item';
+                    item.style.backgroundColor = 'var(--accent)';
+                    item.innerHTML = `<span>Condition: Battery > 0</span> <span>Using App...</span>`;
+                    output.appendChild(item);
+                    output.scrollTop = output.scrollHeight;
+                } else {
+                    clearInterval(interval);
+                    const finishTip = document.createElement('div');
+                    finishTip.style.cssText = 'color: var(--accent); font-weight: bold; text-align: center; margin-top: 10px; font-size: 0.9rem; animation: fadeIn 0.5s ease;';
+                    finishTip.innerText = 'Battery at 0%. While Loop Ends! 🔋';
+                    output.appendChild(finishTip);
+                    btn.innerText = 'Recharge & Restart';
+                    btn.disabled = false;
+                    btn.onclick = () => resetConditionLoop();
+                }
+            }, 500);
+        }
+
+        function resetConditionLoop() {
+            document.getElementById('battery-percent').innerText = '100';
+            document.getElementById('battery-bar').style.width = '100%';
+            document.getElementById('condition-output').innerHTML = '<div style="opacity: 0.5; text-align: center; margin-top: 50px;">Charged up!</div>';
+            const btn = document.getElementById('while-btn');
+            btn.innerText = 'Start Smartphone';
+            btn.onclick = () => runConditionLoop();
+        }
+
+        // QUIZ LOGIC
+        let quizStep = 0;
+
+        function checkAnswer(element, isCorrect, questionIndex) {
+            if (questionIndex !== quizStep) return;
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                const feedback = document.getElementById('quiz-feedback');
+                
+                if (quizStep < 4) {
+                    feedback.innerText = 'Correct! 🎉 Next question...';
+                    feedback.style.color = 'var(--success)';
+                    setTimeout(() => {
+                        document.getElementById('quiz-q' + (quizStep + 1)).style.display = 'none';
+                        quizStep++;
+                        document.getElementById('quiz-q' + (quizStep + 1)).style.display = 'flex';
+                        feedback.innerText = '';
+                    }, 1500);
+                } else {
+                    feedback.innerText = 'Amazing! 🎈 You are officially a Loop Master!';
+                    feedback.style.color = 'var(--success)';
+                    setTimeout(() => {
+                        nextSection();
+                    }, 2000);
+                }
+            } else {
+                element.classList.add('wrong');
+                document.getElementById('quiz-feedback').innerText = 'Try Again! Review the notes if stuck.';
+                document.getElementById('quiz-feedback').style.color = 'var(--danger)';
+            }
+        }
+
+        // Initialize progress
+        updateProgress();
+
+        // Keyboard Support
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                const activeSection = document.getElementById('section-' + currentSection);
+                // Don't auto-advance if it's the quiz and not answered, or if it's the cover (Start button needed)
+                if (currentSection !== 0 && currentSection !== 7 && currentSection !== 8) {
+                   nextSection();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                prevSection();
+            }
+        });
+    </script>
+</body>
+</html>
